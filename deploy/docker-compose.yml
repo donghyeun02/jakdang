@@ -13,6 +13,8 @@ services:
       GA_MEASUREMENT_ID: ${GA_MEASUREMENT_ID:-}
       STATS_TOKEN: ${STATS_TOKEN:-}
       NOTIFY_WEBHOOK_URL: ${NOTIFY_WEBHOOK_URL:-}
+      # The service ends here: notices before, sign-ins refused after (server/shutdown.js).
+      SHUTDOWN_AT: ${SHUTDOWN_AT:-2026-12-06T00:00:00+09:00}
     volumes:
       - relay-data:/data
     expose:

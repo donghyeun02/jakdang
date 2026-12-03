@@ -1,6 +1,6 @@
 {
   "name": "jakdang",
-  "version": "0.1.6",
+  "version": "0.1.7",
   "description": "작당모의: 친구들 캐릭터가 서로의 바탕화면 아래에 모여 사는 앱",
   "main": "src/main/main.js",
   "private": true,

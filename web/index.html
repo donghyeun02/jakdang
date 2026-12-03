@@ -76,6 +76,11 @@
       @keyframes second-line { 0%, 64% { opacity: 0; } 67%, 94% { opacity: 1; } 97%, 100% { opacity: 0; } }
 
       .downloads { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; }
+      .ended { max-width: 640px; padding: 20px 22px; background: var(--paper-raised); border: 2px solid var(--ink); border-radius: 18px; box-shadow: var(--shadow); }
+      .ended strong { display: block; margin-bottom: 8px; font-size: 1.2rem; font-weight: 900; }
+      .ended p, .ended li { margin: 0 0 8px; color: var(--ink-soft); text-wrap: pretty; }
+      .ended b { color: var(--ink); }
+      .ended ul { margin: 0 0 8px; padding-left: 1.2em; }
       .alt-link { font-size: 0.85rem; color: var(--ink-soft); text-underline-offset: 3px; }
       .alt-link:hover { color: var(--ink); }
       .btn {
@@ -152,32 +157,20 @@
           </div>
         </div>
 
-        <div class="downloads">
-          <a class="btn" href="/download/mac">맥 다운로드</a>
-          <a class="btn secondary" href="/download/win">윈도우 다운로드</a>
-          <a class="alt-link" href="/download/mac-intel">Intel 맥이라면</a>
-          <a class="alt-link" href="#win-help">윈도우 설치 도움말</a>
+        <div class="ended" role="status">
+          <strong>작당모의 서비스를 종료합니다</strong>
+          <p>작당모의는 개인 포트폴리오로 만든 서비스예요. 생각보다 많은 분이 바탕화면에 친구들을 불러&nbsp;주셨어요. 고마운 마음으로 <b>12월 6일(일)</b>에 서비스를 마무리합니다.</p>
+          <p>이미 설치하신 앱은 <b>12월 5일(토)</b>까지 그대로 쓸 수 있어요. 이후에는 앱을 지우셔도&nbsp;돼요.</p>
+          <ul>
+            <li>맥: 응용 프로그램 폴더에서 작당모의를 휴지통으로 옮겨 주세요.</li>
+            <li>윈도우: 설정 → 앱에서 작당모의를 제거해 주세요.</li>
+          </ul>
+          <p>서버에 남아 있던 기기 정보와 방 기록은 종료 후 모두 지워요.</p>
         </div>
       </section>
 
-      <ol class="steps">
-        <li><strong>설치하기</strong><span>맥은 응용&nbsp;프로그램 폴더로 끌어다&nbsp;놓으면&nbsp;끝. 윈도우는 처음 한&nbsp;번 경고가 떠요 (<a href="#win-help">설치&nbsp;도움말</a>).</span></li>
-        <li><strong>방 만들고 초대하기</strong><span>"새&nbsp;방&nbsp;만들기"를 누르고 초대&nbsp;코드를 단톡방에 보내요. 최대&nbsp;12명.</span></li>
-        <li><strong>그냥 켜두기</strong><span>컴퓨터를 켜면 알아서 실행돼요. 앱이 꺼진 친구는 화면에서 졸고&nbsp;있어요.</span></li>
-      </ol>
-
       <section class="faq" aria-labelledby="faq-title">
         <h2 id="faq-title">자주 묻는 것</h2>
-        <details id="win-help" open>
-          <summary>윈도우에서 받거나 설치할 때 경고가 떠요</summary>
-          <p>아직 받은 사람이 적은 새 앱이라 윈도우가 "확인하고 여세요"라고 알려주는 거예요. 아래 순서로 한 번만 허용하면 다음부터는 바로 열려요.</p>
-          <ol class="help-steps">
-            <li><b>엣지</b>에서 "일반적으로 다운로드되지 않습니다"가 뜨면: 파일 옆 <b>⋯</b> → <b>유지</b> → <b>자세히 보기</b> → <b>그래도 유지</b></li>
-            <li><b>크롬</b>에서 경고가 뜨면: 다운로드 목록에서 <b>유지</b>(또는 <b>다운로드</b>)를 눌러요</li>
-            <li>설치 파일을 열 때 "Windows의 PC 보호" 창이 뜨면: <b>추가 정보</b> → <b>실행</b></li>
-          </ol>
-          <p>맥 버전은 Apple 공증을 받아서 경고 없이 바로 열려요.</p>
-        </details>
         <details>
           <summary>회사 컴퓨터에서도 되나요?</summary>
           <p>회사가 승인되지 않은 앱 실행을 막아뒀다면 쓸 수 없어요. 회사 보안 정책을 먼저 확인해 주세요.</p>

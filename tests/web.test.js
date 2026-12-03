@@ -19,7 +19,7 @@ test('serves the download page with security headers', () =>
     assert.equal(res.status, 200);
     assert.match(res.headers.get('content-type'), /text\/html/);
     assert.equal(res.headers.get('x-content-type-options'), 'nosniff');
-    assert.match(await res.text(), /맥 다운로드/);
+    assert.match(await res.text(), /서비스를 종료합니다/);
   }));
 
 test('the privacy policy has its own script-free page, linked from the download page', () =>
