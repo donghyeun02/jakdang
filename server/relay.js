@@ -143,10 +143,22 @@ function createRelay({
     return rooms.delete(roomCode);
   }
 
+  /**
+   * Keeps the shutdown notice in the room's history. Apps replace their chat with the
+   * history on every room update, so a separate line would be wiped right away.
+   */
+  function pinNotice(room) {
+    if (shutdownAt === null) return;
+    const message = shutdownNotice(shutdownAt);
+    if (room.history.some((line) => line.from === NOTICE_FROM && line.message === message)) return;
+    room.history = [...room.history, { from: NOTICE_FROM, fromName: NOTICE_NAME, message, at: now() }].slice(-ROOM_HISTORY);
+  }
+
   /** Puts a user in a room. Returns an error reason, or null on success. */
   function enterRoom(user, { name, character, x = null }, roomCode, { create }) {
     if (roomOf.get(user) === roomCode && rooms.has(roomCode)) {
       Object.assign(rooms.get(roomCode).members.get(user), { name, character, x });
+      pinNotice(rooms.get(roomCode));
       broadcastState(roomCode);
       return null;
     }
@@ -165,6 +177,7 @@ function createRelay({
     room.members.set(user, { name, character, x, joinedAt: now(), color });
     roomOf.set(user, roomCode);
     roomAges.touch(roomCode);
+    pinNotice(room);
     broadcastState(roomCode);
     return null;
   }
@@ -206,13 +219,14 @@ function createRelay({
     online.set(msg.code, ws);
     stats.notePeak(online.size);
     send(ws, { type: 'welcome', code: msg.code });
-    if (shutdownAt !== null) send(ws, noticeLine(shutdownNotice(shutdownAt)));
     // Rejoin (or rebuild after a server restart) the room this app was in.
     const roomCode = roomOf.get(msg.code) || msg.room;
     // A room removed for being unused stays gone: the app is told to leave it.
     const rebuildable = roomCode && (rooms.has(roomCode) || !roomAges.isExpired(roomCode));
     if (rebuildable && enterRoom(msg.code, ws.user, roomCode, { create: true }) === null) return;
     send(ws, { type: 'left-room' });
+    // Not in a room: the notice goes after left-room, which clears the app's chat.
+    if (shutdownAt !== null) send(ws, noticeLine(shutdownNotice(shutdownAt)));
   }
 
   function handleSay(ws, { message }) {
