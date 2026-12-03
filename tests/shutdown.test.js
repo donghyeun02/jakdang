@@ -66,6 +66,28 @@ test('the notice stays in the room history, so the room update after it does not
     a.ws.close();
   }));
 
+test('when an app starts, the notice pops up over my own character, after the room arrives, and only for me', () =>
+  withRelay({ t: ENDS_AT - 86_400_000 }, async (port) => {
+    const other = connect(port, 'ENDO01');
+    await other.opened;
+    other.hello();
+    assert.ok(await other.until(() => other.inbox.some((m) => m.type === 'room')));
+    other.inbox.length = 0;
+
+    const me = connect(port, 'ENDM01');
+    await me.opened;
+    me.hello();
+    assert.ok(await me.until(() => me.inbox.some((m) => m.type === 'said' && m.from === 'ENDM01')));
+    const types = me.inbox.map((m) => m.type);
+    const bubble = me.inbox.findIndex((m) => m.type === 'said' && m.from === 'ENDM01');
+    assert.ok(types.indexOf('room') < bubble, 'after the room, so my character is on screen');
+    assert.equal(me.inbox[bubble].message, shutdownNotice(ENDS_AT));
+    await new Promise((r) => setTimeout(r, 100));
+    assert.ok(!other.inbox.some((m) => m.type === 'said'), 'nobody else sees it as if I said it');
+    me.ws.close();
+    other.ws.close();
+  }));
+
 test('from the end date, sign-ins are refused with the notice and a close code apps stop on', () =>
   withRelay({ t: ENDS_AT + 1 }, async (port) => {
     const a = connect(port, 'ENDB01');

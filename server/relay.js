@@ -223,10 +223,19 @@ function createRelay({
     const roomCode = roomOf.get(msg.code) || msg.room;
     // A room removed for being unused stays gone: the app is told to leave it.
     const rebuildable = roomCode && (rooms.has(roomCode) || !roomAges.isExpired(roomCode));
-    if (rebuildable && enterRoom(msg.code, ws.user, roomCode, { create: true }) === null) return;
-    send(ws, { type: 'left-room' });
-    // Not in a room: the notice goes after left-room, which clears the app's chat.
-    if (shutdownAt !== null) send(ws, noticeLine(shutdownNotice(shutdownAt)));
+    const inRoom = rebuildable && enterRoom(msg.code, ws.user, roomCode, { create: true }) === null;
+    if (!inRoom) send(ws, { type: 'left-room' });
+    popNotice(ws, msg.code);
+  }
+
+  /**
+   * On every sign-in (the app starting), the shutdown notice pops up as a bubble over my
+   * own character: a line "from me", sent only to me, which every app version shows.
+   * It goes after the room/left-room message, so my character is already on screen.
+   */
+  function popNotice(ws, code) {
+    if (shutdownAt === null) return;
+    send(ws, { type: 'said', from: code, fromName: NOTICE_NAME, message: shutdownNotice(shutdownAt), at: now() });
   }
 
   function handleSay(ws, { message }) {
