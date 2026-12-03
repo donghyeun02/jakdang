@@ -10,6 +10,7 @@ const {
 const MIN_RETRY_MS = 1_000;
 const MAX_RETRY_MS = 30_000;
 const REPLACED_CODE = 4000; // the relay closes with this when a newer copy signs in as me
+const SHUTDOWN_CODE = 4003; // the relay closes with this once the service has ended
 
 function parseLine(data) {
   const fromName = cleanText(data && data.fromName, MAX_NAME_LENGTH);
@@ -142,6 +143,10 @@ function createTransport({ getHello, onMessage, onStatus }) {
         // Another copy of this app signed in with the same code: let it have the
         // connection instead of kicking each other off every second.
         onStatus({ connected: false, replaced: true });
+        return;
+      }
+      if (code === SHUTDOWN_CODE) {
+        onStatus({ connected: false, ended: true }); // the service has closed for good
         return;
       }
       onStatus({ connected: false });

@@ -93,6 +93,7 @@ function createWebHandler({
   stats = noStats,
   gaId = process.env.GA_MEASUREMENT_ID,
   statsToken = process.env.STATS_TOKEN,
+  downloadsClosed = false, // the service is shutting down: download links go back to the page
 } = {}) {
   const page = fs.readFileSync(PAGE_PATH, 'utf8');
   const privacy = fs.readFileSync(PRIVACY_PATH, 'utf8');
@@ -171,6 +172,7 @@ function createWebHandler({
     }
     const match = pathname.match(/^\/download\/(mac|mac-intel|win)$/);
     if (match) {
+      if (downloadsClosed) return reply(302, { location: '/' }, '');
       const target = downloadUrl(repo, match[1]);
       if (!target) return reply(503, { 'content-type': 'text/plain; charset=utf-8' }, '아직 다운로드 준비 중이에요.');
       if (req.method === 'GET') stats.record(STAT_FOR[match[1]]);

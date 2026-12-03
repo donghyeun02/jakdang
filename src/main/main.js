@@ -335,7 +335,15 @@ app.whenReady().then(() => {
   transport = createTransport({
     getHello: helloPayload,
     onMessage: handleServerMessage,
-    onStatus: ({ connected, replaced }) => {
+    onStatus: ({ connected, replaced, ended }) => {
+      if (ended) {
+        // The service has closed: stop starting with the computer, clear the desktop, say so.
+        if (app.isPackaged) app.setLoginItemSettings({ openAtLogin: false });
+        if (overlay && !overlay.isDestroyed()) overlay.hide();
+        pushState({ connected: false, notice: '작당모의 서비스가 종료됐어요. 함께해 주셔서 고마웠어요! 이 앱은 지우셔도 돼요.' });
+        openControl();
+        return;
+      }
       if (replaced) {
         pushState({ connected: false, notice: '다른 곳에서 같은 작당모의가 켜져서 여기는 연결을 멈췄어요. 이 기기에서 쓰려면 앱을 다시 켜 주세요.' });
         return;

@@ -12,6 +12,9 @@ const { createDeviceKeys } = require('./device-keys');
 const { createStats } = require('./stats');
 const { createNotifier } = require('./notify');
 const { createRoomAges } = require('./room-ages');
+const {
+  SHUTDOWN_CODE, NOTICE_FROM, NOTICE_NAME, ENDED_NOTICE, shutdownNotice, parseShutdownAt,
+} = require('./shutdown');
 
 const ROOM_SWEEP_EVERY_MS = 60 * 60 * 1000;
 
@@ -46,6 +49,7 @@ function createRelay({
   gaId, // Google Analytics id for the download page (defaults to GA_MEASUREMENT_ID)
   statsToken, // password for /stats (defaults to STATS_TOKEN)
   notify = () => {}, // tells the operator about new people and rooms (see notify.js)
+  shutdownAt = null, // ms: from then on sign-ins are refused (see shutdown.js)
 } = {}) {
   const online = new Map(); // user code -> ws
   const rooms = new Map(); // room code -> { members: Map(user code -> { name, joinedAt }), history: [] }
@@ -66,7 +70,9 @@ function createRelay({
     log,
     live: () => ({ online: online.size, rooms: rooms.size }),
   });
-  const httpServer = http.createServer(createWebHandler({ repo, avatars, stats, gaId, statsToken }));
+  const httpServer = http.createServer(createWebHandler({
+    repo, avatars, stats, gaId, statsToken, downloadsClosed: shutdownAt !== null,
+  }));
   const wss = new WebSocketServer({ server: httpServer, maxPayload: MAX_PAYLOAD_BYTES });
 
   function roomSnapshot(roomCode) {
@@ -163,7 +169,15 @@ function createRelay({
     return null;
   }
 
+  const noticeLine = (message) => ({ type: 'said', from: NOTICE_FROM, fromName: NOTICE_NAME, message, at: now() });
+  const hasEnded = () => shutdownAt !== null && now() >= shutdownAt;
+
   function handleHello(ws, msg) {
+    if (hasEnded()) {
+      send(ws, noticeLine(ENDED_NOTICE));
+      ws.close(SHUTDOWN_CODE, 'ended');
+      return;
+    }
     // Only the device that first used this code may sign in as it.
     const verdict = deviceKeys.check(msg.code, msg.key);
     if (verdict === 'bad-key' || verdict === 'server-full') {
@@ -192,6 +206,7 @@ function createRelay({
     online.set(msg.code, ws);
     stats.notePeak(online.size);
     send(ws, { type: 'welcome', code: msg.code });
+    if (shutdownAt !== null) send(ws, noticeLine(shutdownNotice(shutdownAt)));
     // Rejoin (or rebuild after a server restart) the room this app was in.
     const roomCode = roomOf.get(msg.code) || msg.room;
     // A room removed for being unused stays gone: the app is told to leave it.
@@ -336,7 +351,8 @@ if (require.main === module) {
   const dataDir = process.env.DATA_DIR || path.join(__dirname, '..', 'data');
   const log = (line) => process.stdout.write(`${line}\n`);
   const notifier = createNotifier({ url: process.env.NOTIFY_WEBHOOK_URL, log });
-  const relay = createRelay({ port, dataDir, log, notify: notifier.notify });
+  const shutdownAt = parseShutdownAt(process.env.SHUTDOWN_AT);
+  const relay = createRelay({ port, dataDir, log, notify: notifier.notify, shutdownAt });
   const version = process.env.GIT_COMMIT || 'unknown';
   // Save device keys before Docker stops the container, and say we're going.
   ['SIGTERM', 'SIGINT'].forEach((signal) => process.on(signal, async () => {
